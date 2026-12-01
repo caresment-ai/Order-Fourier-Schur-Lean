@@ -40,6 +40,9 @@ in classical notation.
 
 ## Reproduce the verification
 
+Reviewers may download or clone the source, compile the Lean project locally,
+and run the axiom audit to check the proofs. [Review permission and third-party terms](LICENSE).
+
 Install [Elan](https://github.com/leanprover/elan), then run these commands
 from the repository root. Lean 4.19.0 is selected by
 [`lean-toolchain`](lean/lean-toolchain); the exact Mathlib revision and its
@@ -65,5 +68,3 @@ a fallback if the Mathlib cache is unavailable.
 
 The provenance and license of the regular-representation and trace code
 adapted from `openai/math` are recorded [here](lean/third_party/openai-math/README.md).
-
-The project license and third-party terms are recorded in [LICENSE](LICENSE).

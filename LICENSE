@@ -1,7 +1,14 @@
 Copyright (c) 2026 Carmen Esteban. All rights reserved.
 
-No copying, modification, distribution, sublicensing, or commercial use is
-permitted without express written authorization from the owner.
+Anyone may download or clone the original material in this repository,
+compile the Lean project locally, and run the axiom audit for the sole
+purpose of reviewing or verifying the formal proofs accompanying the
+preprint. This permission includes creating the local copies and build
+artifacts needed for those steps.
+
+Any other copying, modification, distribution, sublicensing, or commercial
+use of the original material requires express written authorization from
+the copyright holder.
 
 For material adapted from openai/math under the Apache License, Version 2.0,
 see lean/third_party/openai-math/README.md and the license in that directory.
