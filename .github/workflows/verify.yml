@@ -1,0 +1,56 @@
+name: Lean proof verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    env:
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+    steps:
+      - name: Check out the revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Install Elan
+        run: |
+          install_dir="$(mktemp -d)"
+          curl --fail --location --silent --show-error --retry 3 \
+            https://github.com/leanprover/elan/releases/download/v4.4.0/elan-x86_64-unknown-linux-gnu.tar.gz \
+            --output "$install_dir/elan.tar.gz"
+          echo "0e8250aa2be86c7af929ade68db617af9edc8b9ccf6eaf5ece228250d0d032e2  $install_dir/elan.tar.gz" | sha256sum --check
+          tar -xzf "$install_dir/elan.tar.gz" -C "$install_dir"
+          export ELAN_HOME="$RUNNER_TEMP/elan"
+          "$install_dir/elan-init" -y --no-modify-path --default-toolchain none
+          echo "ELAN_HOME=$ELAN_HOME" >> "$GITHUB_ENV"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Report the compiler version
+        run: lean --version
+
+      - name: Fetch the pinned Mathlib build artifacts
+        run: |
+          if ! lake exe cache get; then
+            echo "::warning::Mathlib cache unavailable. Building dependencies from source."
+          fi
+
+      - name: Compile the formalization from source
+        run: lake build
+
+      - name: Audit the axioms
+        run: lake env lean -DwarningAsError=true Audit.lean
+
+      - name: Confirm the dependency pins are unchanged
+        run: git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
