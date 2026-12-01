@@ -55,9 +55,9 @@ lake env lean -DwarningAsError=true Audit.lean
 The optional cache step fetches upstream Mathlib build artifacts. If it is
 unavailable, run `lake build` directly to build the dependencies from source.
 The build always compiles the project modules from source in a fresh
-checkout. The [audit](lean/Audit.lean) checks every
-declaration defined in those modules, including private declarations, against
-the allowed axioms `propext`, `Classical.choice`, and `Quot.sound`.
+checkout. The [audit](lean/Audit.lean) checks every declaration that Lean
+marks as safe in those modules, including private declarations. The only
+allowed axioms are `propext`, `Classical.choice`, and `Quot.sound`.
 It also prints the axiom dependencies of the combined theorem and both
 component estimates. The [GitHub Actions workflow](.github/workflows/verify.yml)
 runs the build and audit in a fresh checkout, with a source build as

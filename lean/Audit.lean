@@ -2,9 +2,11 @@ import Lean
 import Parcet
 
 /-!
-Use Lean's kernel-environment collector on every declaration defined in an
-imported Parcet module, including private declarations and definitions.
-Keep the visited set between roots so common dependencies are traversed once.
+Use Lean's kernel-environment collector on every safe declaration defined in
+an imported Parcet module, including private declarations and definitions.
+Unsafe compiler declarations are not audit roots. Every axiom reachable
+from a root is checked. Keep the visited set between roots so common
+dependencies are traversed once.
 -/
 
 open Lean in
@@ -20,6 +22,8 @@ run_cmd do
     let moduleName := modules[index.toNat]!
     unless (`Parcet).isPrefixOf moduleName do
       continue
+    if info.isUnsafe then
+      continue
     let previousSize := auditState.axioms.size
     let (_, nextState) := ((CollectAxioms.collect name).run env).run auditState
     for axiomName in nextState.axioms.extract previousSize nextState.axioms.size do
@@ -32,7 +36,7 @@ run_cmd do
   if theorems == 0 then
     throwError "Axiom audit failed: no project theorems were found"
   let projectModules := modules.filter ((`Parcet).isPrefixOf ·)
-  logInfo m!"Audited {declarations} declarations ({theorems} theorems) in {projectModules.size} project modules."
+  logInfo m!"Audited {declarations} safe declarations ({theorems} theorems) in {projectModules.size} project modules."
   logInfo m!"Axioms used: {auditState.axioms.qsort Name.lt |>.toList}"
 
 #check Parcet.GroupTrace.d025_canonical_comparison
